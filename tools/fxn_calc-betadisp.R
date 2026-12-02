@@ -103,7 +103,7 @@ calc_betadisp <- function(df = NULL, floor = 4,
   # Replace values below the relevant number of replicates with NA
   beta_final <- beta_out %>% 
     dplyr::mutate(dplyr::across(.cols = dplyr::contains("betadisp"),
-      .fns = ~ ifelse({{n_col}} < floor, yes = NA, no = .)))
+      .fns = ~ ifelse(beta_out[[n_col]] < floor, yes = NA, no = .)))
   
   # Return that object
   return(beta_final)
