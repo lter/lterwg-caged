@@ -66,8 +66,10 @@ calc_betadisp <- function(df = NULL, floor = 4,
       type = "median", bias.adjust = FALSE, sqrt.dist = FALSE, add = FALSE)
     
     # Identify median & community-specific distances
-    beta_median <- data.frame("groups" = names(beta_val$group.distances),
-      "median" = as.numeric(beta_val$group.distances))
+    beta_median <- purrr::map(.x = levels(beta_val$group),
+      .f = ~ data.frame("groups" = .x,
+        "median" = median(beta_val$distances[beta_val$group == .x]))) %>%
+      purrr::list_rbind()
     beta_dists <- beta_val$distances
     
     # Otherwise, give back null values
