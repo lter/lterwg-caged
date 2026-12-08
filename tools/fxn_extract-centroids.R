@@ -34,7 +34,8 @@ extract_centroids <- function(betadisp = NULL, floor = 4){
     
     # Put into table format
     beta_centroids <- data.frame(
-      centroid.comparison = paste0(beta_centroid_grp1, " ;vs.; ", beta_centroid_grp2),
+      centroid.group1 = beta_centroid_grp1,
+      centroid.group2 = beta_centroid_grp2,
       spatial.median.diffs = beta_centroid_mat[beta_centroid_pairs] ) %>% 
       # Replace values below the relevant number of replicates with NA
       dplyr::mutate(spatial.median.diffs = ifelse(
@@ -43,8 +44,10 @@ extract_centroids <- function(betadisp = NULL, floor = 4){
     
     # Otherwise, give back an empty table
   } else {
-    beta_centroids <- data.frame(centroid.comparison = character(0),
-      spatial.median.diffs = numeric(0))
+    beta_centroids <- data.frame(
+      centroid.group1 = NA,
+      centroid.group2 = NA,
+      spatial.media.diffs = NA)
   }
   
   # Return that object
