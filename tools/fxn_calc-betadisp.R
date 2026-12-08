@@ -65,6 +65,21 @@ calc_betadisp <- function(df = NULL, floor = 4,
     beta_val <- vegan::betadisper(d = dist_val, group = as.factor(df_wide[[group_col]]),
       type = "median", bias.adjust = FALSE, sqrt.dist = FALSE, add = FALSE)
     
+    # Extract group-level centroids
+    beta_centroid_dists <- dist(beta_val$centroids)
+    beta_centroid_labs <- attributes(beta_centroid_dists)$Labels
+
+    # Get distances and groups
+    beta_centroid_mat <- as.matrix(beta_centroid_dists)
+    beta_centroid_pairs <- which(lower.tri(beta_centroid_mat), arr.ind = TRUE)
+      
+    # Put into table format
+    beta_centroids <- data.frame(
+      centroid.comparison = paste0(rownames(beta_centroid_mat)[beta_centroid_pairs[, 1]],
+        " ;vs.; ", colnames(beta_centroid_mat)[beta_centroid_pairs[, 2]]),
+      spatial.median.diffs = beta_centroid_mat[beta_centroid_pairs] )
+    
+
     # Identify median & community-specific distances
     beta_median <- purrr::map(.x = levels(beta_val$group),
       .f = ~ data.frame("groups" = .x,
