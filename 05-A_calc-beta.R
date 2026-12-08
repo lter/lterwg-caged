@@ -81,6 +81,7 @@ beta_des2_list <- list()
 beta_des3_list <- list()
 beta_des4_list <- list()
 beta_name_list <- list()
+cent_list <- list()
 
 # Loop across original data source
 for(focal_src in sort(unique(beta_v2$source))){
@@ -111,14 +112,27 @@ for(focal_src in sort(unique(beta_v2$source))){
       des1_sub <-  dplyr::filter(yr_sub, exp.design.1 == focal_des1)
       
       # Calculate beta dispersion
-      des1_beta <- calc_betadisp(df = des1_sub, floor = min_reps,
+      des1_disp <- calc_betadisp(df = des1_sub, floor = min_reps,
           group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
-          dist_method = pref_dist_method, result_prefix = "exp.design.1") %>% 
+          dist_method = pref_dist_method)
+
+      # Extract distances to the spatial medians
+      des1_beta <- extract_dists(betadisp = des1_disp, df = des1_sub, floor = min_reps,
+          group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
+          result_prefix = "exp.design.1") %>%
         # Wrangle that output slightly
         tidy_betadisp(beta = ., result_prefix = "exp.design.1")
-      
-      # Add to list
+
+      # Extract distances among the spatial medians
+      des1_cent <- extract_centroids(betadisp = des1_disp, floor = min_reps) %>%
+        # Attach identifying information
+        dplyr::mutate(source = focal_src, year = focal_yr,
+          betadisp.design.level = "exp.design.1", betadisp.design.value = focal_des1,
+          .before = dplyr::everything())
+
+      # Add to lists
       beta_des1_list[[paste0(focal_src, focal_des1)]] <- des1_beta
+      cent_list[[paste0(focal_src, "_exp.design.1_", focal_des1)]] <- des1_cent
       
     } # Close "exp.design.1" loop
   
@@ -134,13 +148,27 @@ for(focal_src in sort(unique(beta_v2$source))){
       des2_sub <- dplyr::filter(yr_sub, exp.design.2 == focal_des2)
       
       # Calculate beta dispersion
-      des2_beta <- calc_betadisp(df = des2_sub, floor = min_reps,
+      des2_disp <- calc_betadisp(df = des2_sub, floor = min_reps,
           group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
-          dist_method = pref_dist_method, result_prefix = "exp.design.2") %>% 
+          dist_method = pref_dist_method)
+
+      # Extract distances to the spatial medians
+      des2_beta <- extract_dists(betadisp = des2_disp, df = des2_sub, floor = min_reps,
+          group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
+          result_prefix = "exp.design.2") %>%
+        # Wrangle that output slightly
         tidy_betadisp(beta = ., result_prefix = "exp.design.2")
-      
-      # Add to list
+
+      # Extract distances among the spatial medians
+      des2_cent <- extract_centroids(betadisp = des2_disp, floor = min_reps) %>%
+        # Attach identifying information
+        dplyr::mutate(source = focal_src, year = focal_yr,
+          betadisp.design.level = "exp.design.2", betadisp.design.value = focal_des2,
+          .before = dplyr::everything())
+
+      # Add to lists
       beta_des2_list[[paste0(focal_src, focal_des2)]] <- des2_beta
+      cent_list[[paste0(focal_src, "_exp.design.2_", focal_des2)]] <- des2_cent
       
     } # Close "exp.design.2" loop
   
@@ -175,13 +203,27 @@ for(focal_src in sort(unique(beta_v2$source))){
       } # Close conditional aggregation
       
       # Calculate beta dispersion
-      des3_beta <- calc_betadisp(df = des3_sub, floor = min_reps,
+      des3_disp <- calc_betadisp(df = des3_sub, floor = min_reps,
           group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
-          dist_method = pref_dist_method, result_prefix = "exp.design.3") %>% 
+          dist_method = pref_dist_method)
+
+      # Extract distances to the spatial medians
+      des3_beta <- extract_dists(betadisp = des3_disp, df = des3_sub, floor = min_reps,
+          group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
+          result_prefix = "exp.design.3") %>%
+        # Wrangle that output slightly
         tidy_betadisp(beta = ., result_prefix = "exp.design.3")
-      
-      # Add to list
+
+      # Extract distances among the spatial medians
+      des3_cent <- extract_centroids(betadisp = des3_disp, floor = min_reps) %>%
+        # Attach identifying information
+        dplyr::mutate(source = focal_src, year = focal_yr,
+          betadisp.design.level = "exp.design.3", betadisp.design.value = focal_des3,
+          .before = dplyr::everything())
+
+      # Add to lists
       beta_des3_list[[paste0(focal_src, focal_des3)]] <- des3_beta
+      cent_list[[paste0(focal_src, "_exp.design.3_", focal_des3)]] <- des3_cent
       
     } # Close "exp.design.3" loop
   
@@ -235,13 +277,27 @@ for(focal_src in sort(unique(beta_v2$source))){
       } # Close conditional aggregation
       
       # Calculate beta dispersion
-      des4_beta <- calc_betadisp(df = des4_sub, floor = min_reps,
+      des4_disp <- calc_betadisp(df = des4_sub, floor = min_reps,
           group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
-          dist_method = pref_dist_method, result_prefix = "exp.design.4") %>% 
+          dist_method = pref_dist_method)
+
+      # Extract distances to the spatial medians
+      des4_beta <- extract_dists(betadisp = des4_disp, df = des4_sub, floor = min_reps,
+          group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
+          result_prefix = "exp.design.4") %>%
+        # Wrangle that output slightly
         tidy_betadisp(beta = ., result_prefix = "exp.design.4")
-      
-      # Add to list
+
+      # Extract distances among the spatial medians
+      des4_cent <- extract_centroids(betadisp = des4_disp, floor = min_reps) %>%
+        # Attach identifying information
+        dplyr::mutate(source = focal_src, year = focal_yr,
+          betadisp.design.level = "exp.design.4", betadisp.design.value = focal_des4,
+          .before = dplyr::everything())
+
+      # Add to lists
       beta_des4_list[[paste0(focal_src, focal_des4)]] <- des4_beta
+      cent_list[[paste0(focal_src, "_exp.design.4_", focal_des4)]] <- des4_cent
       
     } # Close "exp.design.4" loop
     
@@ -314,13 +370,27 @@ for(focal_src in sort(unique(beta_v2$source))){
       } # Close conditional aggregation
       
       # Calculate beta dispersion
-      name_beta <- calc_betadisp(df = name_sub, floor = min_reps,
+      name_disp <- calc_betadisp(df = name_sub, floor = min_reps,
           group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
-          dist_method = pref_dist_method, result_prefix = "exp.name") %>% 
+          dist_method = pref_dist_method)
+
+      # Extract distances to the spatial medians
+      name_beta <- extract_dists(betadisp = name_disp, df = name_sub, floor = min_reps,
+          group_col = "cage.treatment_orig", taxa_col = "taxa", abun_col = "abundance",
+          result_prefix = "exp.name") %>%
+        # Wrangle that output slightly
         tidy_betadisp(beta = ., result_prefix = "exp.name")
-      
-      # Add to list
+
+      # Extract distances among the spatial medians
+      name_cent <- extract_centroids(betadisp = name_disp, floor = min_reps) %>%
+        # Attach identifying information
+        dplyr::mutate(source = focal_src, year = focal_yr,
+          betadisp.design.level = "exp.name", betadisp.design.value = focal_name,
+          .before = dplyr::everything())
+
+      # Add to lists
       beta_name_list[[paste0(focal_src, focal_name)]] <- name_beta
+      cent_list[[paste0(focal_src, "_exp.name_", focal_name)]] <- name_cent
       
     } # Close "exp.name" loop
   } # Close year loop
@@ -353,6 +423,12 @@ beta_allscales <- purrr::list_rbind(x = beta_deslists)
 
 # Check structure
 dplyr::glimpse(beta_allscales)
+
+# Unlist the among-group distances too
+cent_allscales <- purrr::list_rbind(x = cent_list)
+
+# Check structure
+dplyr::glimpse(cent_allscales)
 
 ## ------------------------------------------- ##
 # Identify 'Finest Scale' of Beta Dispersion ----
@@ -516,5 +592,12 @@ dplyr::glimpse(beta_allscales)
 # Export locally
 write.csv(x = beta_allscales, na = '', row.names = F,
   file = file.path("data", paste0(beta_name, "_all-scales.csv")))
+
+# Re-check among-group distance structure
+dplyr::glimpse(cent_allscales)
+
+# Export locally
+write.csv(x = cent_allscales, na = '', row.names = F,
+  file = file.path("data", paste0(beta_name, "_centroid-dists_all-scales.csv")))
 
 # End ----
