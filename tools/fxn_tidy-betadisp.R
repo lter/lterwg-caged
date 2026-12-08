@@ -1,8 +1,8 @@
 #' @title Tidy Beta Dispersion Data Table
 #' 
-#' @description Tidies beta dispersion calculated for a community by `calc_betadisp` custom function. Assumes several specific characteristics of data structure so _should only be used on data returned by `calc_betadisp`_
+#' @description Tidies beta dispersion calculated for a community by `extract_dists` custom function. Assumes several specific characteristics of data structure so _should only be used on data returned by `extract_dists`_
 #' 
-#' @param beta (dataframe-like) beta dispersion data calculated by `calc_betadisp`
+#' @param beta (dataframe-like) beta dispersion data calculated by `extract_dists`
 #' @param result_prefix (character) prefix corresponding to beta dispersion calculation result columns
 #' 
 #' @return (dataframe-like) tidied beta dispersion data with intuitively-named columns
