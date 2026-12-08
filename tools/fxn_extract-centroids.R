@@ -39,7 +39,7 @@ extract_centroids <- function(betadisp = NULL, floor = 4){
       # Replace values below the relevant number of replicates with NA
       dplyr::mutate(spatial.median.diffs = ifelse(
         as.numeric(reps[beta_centroid_grp1]) < floor | as.numeric(reps[beta_centroid_grp2]) < floor,
-        yes = NA_real_, no = spatial.median.diffs))
+        yes = NA, no = spatial.median.diffs))
     
     # Otherwise, give back an empty table
   } else {
