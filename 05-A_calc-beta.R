@@ -424,8 +424,23 @@ beta_allscales <- purrr::list_rbind(x = beta_deslists)
 # Check structure
 dplyr::glimpse(beta_allscales)
 
-# Unlist the among-group distances too
-cent_allscales <- purrr::list_rbind(x = cent_list)
+# Make an 'original vs. standard treatment' table
+trt_table <- beta_allscales %>% 
+  dplyr::select(source, dplyr::starts_with("cage.treatment")) %>% 
+  dplyr::distinct()
+
+# Check structure
+dplyr::glimpse(trt_table)
+
+# Unlist the among-group distances too and do some needed wrangling
+cent_allscales <- purrr::list_rbind(x = cent_list) %>% 
+  dplyr::filter(!is.na(centroid.group1) & !is.na(centroid.group2)) %>% 
+  dplyr::left_join(x = ., y = trt_table, by = c("source", "centroid.group1" = "cage.treatment_orig")) %>% 
+  dplyr::rename(centroid.group1_std = cage.treatment_std) %>% 
+  dplyr::left_join(x = ., y = trt_table, by = c("source", "centroid.group2" = "cage.treatment_orig")) %>% 
+  dplyr::rename(centroid.group2_std = cage.treatment_std) %>% 
+  dplyr::relocate(spatial.median.diffs,
+    .after = dplyr::everything())
 
 # Check structure
 dplyr::glimpse(cent_allscales)
@@ -522,7 +537,46 @@ supportR::diff_check(old = unique(beta_allscales$source), new = unique(beta_fine
 # Did we lose any experiments (from sources that were not completely dropped)?
 beta_test <- dplyr::filter(beta_allscales, source %in% beta_fine_v2$source)
 supportR::diff_check(old = unique(beta_test$exp.name), new = unique(beta_fine_v2$exp.name))
-# now this has more that were lost that weren't before? (e.g., jamie's chagos tiles)
+
+## ------------------------------------------- ##
+# Identify 'Finest Scale' of Spatial Centroids ----
+## ------------------------------------------- ##
+
+# Pare down the 'all scales' output slightly
+cent_fine_v1 <- cent_allscales %>% 
+  dplyr::filter(!is.na(spatial.median.diffs)) %>% 
+  dplyr::mutate(design.num = stringr::str_extract(string = betadisp.design.level, pattern = "\\d{1}")) %>% 
+  dplyr::mutate(design.num = as.numeric(ifelse(is.na(design.num), yes = "5", no = design.num)))
+
+# Check structure
+dplyr::glimpse(cent_fine_v1)
+
+# Identify the finest design level with a caged vs. uncaged comparison (within source and year)
+cent_fine_levels <- cent_fine_v1 %>% 
+  dplyr::filter((centroid.group1_std == "caged" & centroid.group2_std == "uncaged") |
+    (centroid.group1_std == "uncaged" & centroid.group2_std == "caged")) %>% 
+  dplyr::group_by(source, year) %>% 
+  dplyr::summarize(design.num = min(design.num),
+    .groups = "drop")
+
+# Check structure
+dplyr::glimpse(cent_fine_levels)
+
+# Keep all centroid distances from that finest level
+cent_fine_v2 <- cent_fine_v1 %>% 
+  dplyr::semi_join(x = ., y = cent_fine_levels, by = c("source", "year", "design.num")) %>% 
+  dplyr::select(-design.num)
+
+# Check structure
+dplyr::glimpse(cent_fine_v2)
+
+# Did we lose any sources?
+supportR::diff_check(old = unique(cent_allscales$source), new = unique(cent_fine_v2$source))
+## These are datasets with no caged vs. uncaged comparison at any design level
+
+# Did we lose any source-year combinations?
+supportR::diff_check(old = unique(paste(cent_allscales$source, cent_allscales$year)),
+  new = unique(paste(cent_fine_v2$source, cent_fine_v2$year)))
 
 ## ------------------------------------------- ##
 # Diagnose Lost Sources ----
@@ -572,12 +626,13 @@ for(lost_exp in dropped_names){
 # Export ----
 ## ------------------------------------------- ##
 
-# Create final object name
+# Create final object names
 beta_v99 <- beta_fine_v2
+cent_v99 <- cent_fine_v2
 
 # How many sources and exp.name got through the pipeline?
-unique(beta_v99$source) # 119
-unique(beta_v99$exp.name) # 363
+unique(beta_v99$source) # 118
+unique(beta_v99$exp.name) # 357
 
 # Identify tidy file name / path
 beta_name <- "05-A_caged_beta-disp"
@@ -596,8 +651,18 @@ write.csv(x = beta_allscales, na = '', row.names = F,
 # Re-check among-group distance structure
 dplyr::glimpse(cent_allscales)
 
+# Identify centroid tidy file name / path
+cent_name <- "05-A_caged_centroid-dists"
+cent_path <- file.path("data", paste0(cent_name, "_finest-scales.csv"))
+
+# Export locally
+write.csv(x = cent_v99, row.names = F, na = '', file = cent_path)
+
+# Re-check 'all scales' structure
+dplyr::glimpse(cent_allscales)
+
 # Export locally
 write.csv(x = cent_allscales, na = '', row.names = F,
-  file = file.path("data", paste0(beta_name, "_centroid-dists_all-scales.csv")))
+  file = file.path("data", paste0(cent_name, "_all-scales.csv")))
 
 # End ----
