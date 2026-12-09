@@ -164,7 +164,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
           des3_sub %<>% 
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                              .groups = "drop")
           
         } # Close conditional aggregation
@@ -210,7 +210,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
           des4_sub %<>% 
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                             .groups = "drop")
           
         } # Close conditional aggregation
@@ -229,7 +229,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
           des4_sub %<>% 
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.2", "exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                             .groups = "drop")
           
         } # Close conditional aggregation
@@ -274,7 +274,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
           name_sub %<>% 
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                             .groups = "drop")
           
         } # Close conditional aggregation
@@ -292,7 +292,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
           name_sub %<>% 
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.2", "exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                             .groups = "drop")
           
         } # Close conditional aggregation
@@ -312,7 +312,7 @@ for(focal_src in setdiff(x = sort(unique(dom_v2$source)),
             dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(trt_sub), 
                                       y = c("exp.design.3", "exp.design.2", 
                                             "exp.design.1", "abundance"))))) %>% 
-            dplyr::summarize(abundance = mean(abundance, na.rm = T),
+            dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                               .groups = "drop")
           
         } # Close conditional aggregation

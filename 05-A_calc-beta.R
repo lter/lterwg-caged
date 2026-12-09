@@ -271,7 +271,7 @@ for(focal_src in sort(unique(beta_v2$source))){
         des4_sub %<>% 
           dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(yr_sub), 
             y = c(paste0("exp.design.", 1:2), "abundance"))))) %>% 
-          dplyr::summarize(abundance = mean(abundance, na.rm = T),
+          dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
             .groups = "drop")
         
       } # Close conditional aggregation
@@ -326,7 +326,7 @@ for(focal_src in sort(unique(beta_v2$source))){
         name_sub %<>% 
           dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(yr_sub), 
             y = c("exp.design.1", "abundance"))))) %>% 
-          dplyr::summarize(abundance = mean(abundance, na.rm = T),
+          dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
             .groups = "drop")
         
       } # Close conditional aggregation
@@ -345,7 +345,7 @@ for(focal_src in sort(unique(beta_v2$source))){
         name_sub %<>% 
           dplyr::group_by(dplyr::across(dplyr::all_of(setdiff(x = names(yr_sub), 
             y = c(paste0("exp.design.", 1:2), "abundance"))))) %>% 
-          dplyr::summarize(abundance = mean(abundance, na.rm = T),
+          dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
             .groups = "drop")
         
       } # Close conditional aggregation
@@ -595,7 +595,7 @@ for(lost_src in dropped_sources){
   lost_file <- paste0("05-A_source_betadisp-failure_", lost_src)
   
   # Export locally
-  write.csv(x = beta_lost, na = '', row.names = F,
+  write.csv(x = beta_lost, na = '', row.names = FALSE,
             file = file.path("data", "diagnostic", lost_file))
   
 }
@@ -618,7 +618,7 @@ for(lost_exp in dropped_names){
   lost_file <- paste0("05-A_expname_betadisp-failure_", lost_exp, ".csv")
   
   # Export locally
-  write.csv(x = beta_lost, na = '', row.names = F,
+  write.csv(x = beta_lost, na = '', row.names = FALSE,
             file = file.path("data", "diagnostic", lost_file)) 
 }
 
@@ -639,13 +639,13 @@ beta_name <- "05-A_caged_beta-disp"
 beta_path <- file.path("data", paste0(beta_name, "_finest-scales.csv"))
 
 # Export locally
-write.csv(x = beta_v99, row.names = F, na = '', file = beta_path)
+write.csv(x = beta_v99, row.names = FALSE, na = '', file = beta_path)
 
 # Re-check 'all scales' structure
 dplyr::glimpse(beta_allscales)
 
 # Export locally
-write.csv(x = beta_allscales, na = '', row.names = F,
+write.csv(x = beta_allscales, na = '', row.names = FALSE,
   file = file.path("data", paste0(beta_name, "_all-scales.csv")))
 
 # Re-check among-group distance structure
@@ -656,13 +656,13 @@ cent_name <- "05-A_caged_centroid-dists"
 cent_path <- file.path("data", paste0(cent_name, "_finest-scales.csv"))
 
 # Export locally
-write.csv(x = cent_v99, row.names = F, na = '', file = cent_path)
+write.csv(x = cent_v99, row.names = FALSE, na = '', file = cent_path)
 
 # Re-check 'all scales' structure
 dplyr::glimpse(cent_allscales)
 
 # Export locally
-write.csv(x = cent_allscales, na = '', row.names = F,
+write.csv(x = cent_allscales, na = '', row.names = FALSE,
   file = file.path("data", paste0(cent_name, "_all-scales.csv")))
 
 # End ----

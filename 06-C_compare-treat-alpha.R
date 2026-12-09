@@ -231,7 +231,7 @@ alp.diff_exp <- alp.diff_all %>%
 dplyr::glimpse(alp.diff_exp)
 
 # Export
-write.csv(x = alp.diff_exp, row.names = F, na = '', 
+write.csv(x = alp.diff_exp, row.names = FALSE, na = '', 
   file = file.path("data", "06-C_caged_alpha-div-diff_expname.csv"))
 
 # End ----

@@ -45,7 +45,7 @@ fill_v2 <- fill_v1 %>%
   dplyr::group_by(
     dplyr::across(
       dplyr::all_of(setdiff(x = names(fill_v1), y = "abundance")))) %>% 
-  dplyr::summarize(abundance = mean(abundance, na.rm = T),
+  dplyr::summarize(abundance = mean(abundance, na.rm = TRUE),
                    .groups = "drop")
 
 # Why are there duplicate values?
@@ -69,8 +69,8 @@ lost_rows <- fill_v1 %>%
     dplyr::across(
       dplyr::all_of(setdiff(x = names(fill_v1), y = "abundance")))) %>%
   # Get some nice diagnostic columns
-  dplyr::summarize(mean.abun = mean(abundance, na.rm = T),
-                   sd.abun = sd(abundance, na.rm = T),
+  dplyr::summarize(mean.abun = mean(abundance, na.rm = TRUE),
+                   sd.abun = sd(abundance, na.rm = TRUE),
                    # Check what the values are that we average across
                    abun.vals = paste(abundance, collapse = "; "),
                    # Count the number of rows (we want this to be 1)
@@ -160,6 +160,6 @@ zerofill_name <- "04_caged_zero-filled.csv"
 zerofill_path <- file.path("data", zerofill_name)
 
 # Export locally
-write.csv(x = fill_v99, row.names = F, na = '', file = zerofill_path)
+write.csv(x = fill_v99, row.names = FALSE, na = '', file = zerofill_path)
 
 # End ----

@@ -73,6 +73,6 @@ gam.diff_name <- "06-B_caged_gamma-diff.csv"
 gam.diff_path <- file.path("data", gam.diff_name)
 
 # Export locally
-write.csv(x = gam.diff_v99, row.names = F, na = '', file = gam.diff_path)
+write.csv(x = gam.diff_v99, row.names = FALSE, na = '', file = gam.diff_path)
 
 # End ----

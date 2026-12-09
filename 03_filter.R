@@ -39,7 +39,7 @@ dplyr::glimpse(sub_v1)
 sub_v2 <- sub_v1 %>% 
   dplyr::group_by(source, exp.name, exp.design.4, exp.design.3,
                   exp.design.2, exp.design.1, cage.treatment_std) %>% 
-  dplyr::mutate(tot_abundance = sum(abundance, na.rm = T)) %>% 
+  dplyr::mutate(tot_abundance = sum(abundance, na.rm = TRUE)) %>% 
   dplyr::ungroup()
 
 # Check structure
@@ -59,7 +59,7 @@ sub_v3 <- sub_v2 %>%
     dplyr::across(dplyr::all_of(setdiff(x = names(.),
                                         y = c("taxa", "abundance"))))
   ) %>% 
-  dplyr::mutate(avg.abun = mean(abundance, na.rm = T)) %>% 
+  dplyr::mutate(avg.abun = mean(abundance, na.rm = TRUE)) %>% 
   dplyr::ungroup() %>% 
   # Drop any rows where the average is 0 (i.e., no observations of any taxon)
   dplyr::filter(avg.abun > 0) %>% 
@@ -478,6 +478,6 @@ filter_name <- "03_caged_filtered.csv"
 filter_path <- file.path("data", filter_name)
 
 # Export locally
-write.csv(x = sub_v99, row.names = F, na = '', file = filter_path)
+write.csv(x = sub_v99, row.names = FALSE, na = '', file = filter_path)
 
 # End ----

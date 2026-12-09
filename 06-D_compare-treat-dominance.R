@@ -231,7 +231,7 @@ dom.diff_exp <- dom.diff_all %>%
 dplyr::glimpse(dom.diff_exp)
 
 # Export
-write.csv(x = dom.diff_exp, row.names = F, na = '', 
+write.csv(x = dom.diff_exp, row.names = FALSE, na = '', 
   file = file.path("data", "06-D_caged_dominance-diff_expname.csv"))
 
 # End ----

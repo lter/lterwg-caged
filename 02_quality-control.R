@@ -174,7 +174,7 @@ tidy_v2 <- tidy_v1 %>%
       ## If treatment isn't known, leave it that way
       tolower(cage.tmp) == "no cage treatment identified" ~ "unknown",
       ## If not covered by prior conditions, just flag it as uncertain
-      T ~ "uncertain"), .before = treat.cage) %>% 
+      TRUE ~ "uncertain"), .before = treat.cage) %>% 
   # Drop temporary lowercase cage column
   dplyr::rename(cage.treatment_orig = treat.cage) %>% 
   dplyr::select(-cage.tmp)
@@ -195,10 +195,10 @@ diagnose_treats <- tidy_v2 %>%
   # dplyr::summarize(original.treatments = paste(unique(cage.treatment_orig), collapse = "; "),
   #                  .groups = "keep") %>% 
   dplyr::distinct() %>% 
-  dplyr::filter(cage.treatment_std %in% c("caged", "uncaged", "partial") != T)
+  dplyr::filter(cage.treatment_std %in% c("caged", "uncaged", "partial") != TRUE)
   
 # Export
-write.csv(x = diagnose_treats, na = '', row.names = F,
+write.csv(x = diagnose_treats, na = '', row.names = FALSE,
   file = file.path("data", "diagnostic", "02_cage-treatment-standardization.csv"))
 
 # Re-check structure
@@ -219,13 +219,13 @@ tidy_v3 <- tidy_v2 %>%
     cage.treatment_orig == "P" ~ "P",
     cage.treatment_orig == "N" ~ "N",
     stringr::str_detect(string = cage.treatment_orig, pattern = "CT") ~ "none",
-    T ~ treat.nutrients)) # %>% 
+    TRUE ~ treat.nutrients)) # %>% 
   # # Handle composite cage + shading treatment from Spiecker
   # dplyr::mutate(treat.canopy = dplyr::case_when(
   #   source != "spiecker_newzealand_intertidalexclosure_2017-2018_herbivores_intertidal.csv" ~ treat.canopy,
-  #   stringr::str_detect(string = cage.treatment_orig, pattern = "L") == T ~ "not shaded",
-  #   stringr::str_detect(string = cage.treatment_orig, pattern = "L") != T ~ "shaded",
-  #   T ~ treat.canopy))
+  #   stringr::str_detect(string = cage.treatment_orig, pattern = "L") == TRUE ~ "not shaded",
+  #   stringr::str_detect(string = cage.treatment_orig, pattern = "L") != TRUE ~ "shaded",
+  #   TRUE ~ treat.canopy))
 
 # Check structure
 dplyr::glimpse(tidy_v3)
@@ -259,7 +259,7 @@ tidy_v4 <- tidy_v3b %>%
   # While we're here, fix any casing/typo issues in experiment names
   dplyr::mutate(exp.name = dplyr::case_when(
     exp.name == "Camano_protected-Warm" ~ "Camano_Protected-Warm",
-    T ~ exp.name)) %>% 
+    TRUE ~ exp.name)) %>% 
   # Also fix any non-unique experiment names (within sources)
   dplyr::mutate(exp.name = ifelse(
     source %in% c("gilson_southafrica_intertidalexclusion_2021_grazers_algae.csv",     
@@ -380,7 +380,7 @@ tidy_v7 <- tidy_v6 %>%
       original.taxa %in% c("Bleached Crustose", "Bleached Jointed Calcareous", 
                            "Bleached Sheet", "Bleached Coarsely Branched") ~ gsub(pattern = "Bleached ", replacement = "", x = original.taxa),
     # Otherwise, keep original name
-    T ~ original.taxa), .after = original.taxa) %>% 
+    TRUE ~ original.taxa), .after = original.taxa) %>% 
   # Drop original taxa name
   dplyr::select(-original.taxa)
 
@@ -408,7 +408,7 @@ tidy_v8 <- tidy_v7 %>%
   dplyr::mutate(sampling.point = dplyr::case_when(
     ## Malformed Excel number dates
     source %in% c("lter-cdr_cedarcreek_herbivorenutrients_1984-1985_herbivores_vegetation.csv") ~ as.character(suppressWarnings(lubridate::as_date(x = sampling.point))),
-    T ~ sampling.point)) %>% 
+    TRUE ~ sampling.point)) %>% 
   # Now do actual year fixing
   dplyr::mutate(year = dplyr::case_when(
     ## Year is a relative integer counting years from study start
@@ -475,7 +475,7 @@ tidy_v8 <- tidy_v7 %>%
     nchar(stringr::str_extract(string = sampling.point, pattern = "\\d{4}")) == 4 ~ sampling.point,
     # If there's something else in the year column, use that
     !is.na(year) & nchar(year) == 4 ~ as.character(year),
-    T ~ "year")) %>% 
+    TRUE ~ "year")) %>% 
   # Do any needed post-processing
   ## Drop season names
   dplyr::mutate(year = gsub(pattern = "Fall |Spring |Summer |Winter ", 
@@ -495,7 +495,7 @@ diagnose_years <- tidy_v8 %>%
     .groups = "drop")
 
 # Export this locally
-write.csv(x = diagnose_years, na = '', row.names = F,
+write.csv(x = diagnose_years, na = '', row.names = FALSE,
   file = file.path("data", "diagnostic", "02_year-identification.csv"))
 
 ## ------------------------------------------- ##
@@ -531,6 +531,6 @@ tidy_name <- "02_caged_tidied.csv"
 tidy_path <- file.path("data", tidy_name)
 
 # Export locally
-write.csv(x = tidy_v99, row.names = F, na = '', file = tidy_path)
+write.csv(x = tidy_v99, row.names = FALSE, na = '', file = tidy_path)
 
 # End ----

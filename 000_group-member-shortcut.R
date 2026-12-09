@@ -41,7 +41,7 @@ core_drive
 
 # Download 'em all (overwriting your local versions)
 purrr::walk2(.x = core_drive$id, .y = core_drive$name,
-             .f = ~ googledrive::drive_download(file = .x, overwrite = T,
+             .f = ~ googledrive::drive_download(file = .x, overwrite = TRUE,
                                                 path = file.path("data", .y)))
 
 # Clear environment
@@ -59,7 +59,7 @@ key_drive <- googledrive::drive_ls(googledrive::as_id("https://drive.google.com/
 key_drive
 
 # Download the data key
-googledrive::drive_download(file = key_drive$id, overwrite = T, type = "csv",
+googledrive::drive_download(file = key_drive$id, overwrite = TRUE, type = "csv",
                           path = file.path("data", key_drive$name))
 
 # Clear environment + collect garbage
@@ -77,7 +77,7 @@ meta_drive <- googledrive::drive_ls(googledrive::as_id("https://drive.google.com
 meta_drive
 
 # Download it
-googledrive::drive_download(file = meta_drive$id, type = "csv", overwrite = T,
+googledrive::drive_download(file = meta_drive$id, type = "csv", overwrite = TRUE,
                             path = file.path("data", meta_drive$name))
 
 # Clear environment + collect garbage
@@ -103,7 +103,7 @@ raw_update <- FALSE
 # NOTE: if you update files but keep the same name, you will need to delete local raw data folders, or else this wont download the new version of the file
 
 # Identify desired files
-if(raw_update == T) {
+if(raw_update == TRUE) {
   raw_wanted <- raw_drive 
 } else {
   raw_wanted <- raw_drive %>%
@@ -115,7 +115,7 @@ raw_wanted
 
 # Download them!
 purrr::walk2(.x = raw_wanted$id, .y = raw_wanted$name,
-             .f = ~ googledrive::drive_download(file = .x, overwrite = T,
+             .f = ~ googledrive::drive_download(file = .x, overwrite = TRUE,
                                                 path = file.path("data", "raw", .y)))
 
 # Clear environment + collect garbage

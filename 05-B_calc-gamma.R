@@ -105,6 +105,6 @@ gamma_name <- "05-B_caged_gamma-rich.csv"
 gamma_path <- file.path("data", gamma_name)
 
 # Export locally
-write.csv(x = gamma_v99, row.names = F, na = '', file = gamma_path)
+write.csv(x = gamma_v99, row.names = FALSE, na = '', file = gamma_path)
 
 # End ----

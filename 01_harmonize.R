@@ -150,7 +150,7 @@ combo_v2 <- combo_v1 %>%
     !is.na(orig.treat_cage.cattle) ~ orig.treat_cage.cattle,
     ## If all else fails, just use whatever the singualr original treatment column is
     !is.na(orig.treat) ~ orig.treat,
-    T ~ "NO CAGE TREATMENT IDENTIFIED")) %>% 
+    TRUE ~ "NO CAGE TREATMENT IDENTIFIED")) %>% 
   # Move treatment columns to the left
   dplyr::relocate(dplyr::starts_with("treat."), .after = source) %>% 
   # Drop now superseded precursor columns
@@ -212,7 +212,7 @@ combo_v4 <- combo_v3 %>%
                               names = c("organization", "site", 
                                         "project.name", "sampling.years", 
                                         "excluded.group", "measured.group"),
-                              cols_remove = F) %>%
+                              cols_remove = FALSE) %>%
   # Remove file name from final bit of file
   dplyr::mutate(measured.group = gsub(pattern = "\\.csv", replacement = "",
                                       x = measured.group)) %>% 
@@ -232,14 +232,14 @@ supportR::num_check(data = combo_v4, col = "abundance")
 # Do needed processing
 combo_v5 <- combo_v4 %>% 
   # Remove any rows where no taxon information is included
-  dplyr::filter(is.na(original.taxa) != T) %>% 
+  dplyr::filter(is.na(original.taxa) != TRUE) %>% 
   # Remove non-numbers
   dplyr::mutate(abundance = gsub(pattern = "^\\.$", replacement = "", x = abundance)) %>% 
   dplyr::mutate(
     abundance = ifelse(test = abundance %in% c("n/a", "—", "na", "NaN", "#VALUE!"),
       yes = "", no = abundance)) %>% 
   # Remove any rows where no metric of abundance is included
-  dplyr::filter(is.na(abundance) != T &
+  dplyr::filter(is.na(abundance) != TRUE &
                   nchar(abundance) != 0 &
                   abundance != "NaN") %>% 
   # Make abundance truly a number
@@ -266,6 +266,6 @@ combo_name <- "01_caged_harmonized.csv"
 combo_path <- file.path("data", combo_name)
 
 # Export locally
-write.csv(x = combo_v99, row.names = F, na = '', file = combo_path)
+write.csv(x = combo_v99, row.names = FALSE, na = '', file = combo_path)
 
 # End ----
