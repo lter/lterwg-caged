@@ -5,7 +5,7 @@
 #' @param betadisp (betadisper) beta dispersion object calculated by `calc_betadisp`. Can be `NULL`
 #' @param floor (numeric) minimum number of replicates for which to return distances. Inclusive of provided value (e.g., `floor = 4` will return distances among groups with n = 4 data)
 #' 
-#' @return (dataframe) one row per pair of groups with the names of the compared groups and the distance between their spatial medians. Has no rows if 'betadisp' is `NULL` or contains fewer than two groups
+#' @return (dataframe) one row per pair of groups with the names of the compared groups and the distance between their spatial medians. Has one row of `NA` if 'betadisp' is `NULL` or contains fewer than two groups
 #' 
 extract_centroids <- function(betadisp = NULL, floor = 4){
   
@@ -20,8 +20,21 @@ extract_centroids <- function(betadisp = NULL, floor = 4){
   # Extract among-group distances _if_ there are at least two groups
   if(is.null(betadisp) != TRUE && length(levels(betadisp$group)) >= 2){
     
-    # Extract group-level centroids
-    beta_centroid_dists <- dist(betadisp$centroids)
+    # Identify real (positive eigenvalue) and imaginary (negative eigenvalue) axes
+    beta_axes_real <- betadisp$eig > 0
+
+    # Get squared distances among group-level centroids on the real axes
+    beta_centroid_sq <- dist(betadisp$centroids[, beta_axes_real, drop = FALSE])^2
+
+    # Subtract squared distances on the imaginary axes (if there are any)
+    if(any(beta_axes_real != TRUE)){
+      beta_centroid_sq <- beta_centroid_sq - dist(betadisp$centroids[, beta_axes_real != TRUE, drop = FALSE])^2 }
+
+    # Negative squared distances become zero (as in `vegan::betadisper`)
+    beta_centroid_sq[beta_centroid_sq < 0] <- 0
+
+    # Back-transform into distances
+    beta_centroid_dists <- sqrt(beta_centroid_sq)
     
     # Get distances and groups
     beta_centroid_mat <- as.matrix(beta_centroid_dists)
@@ -47,7 +60,7 @@ extract_centroids <- function(betadisp = NULL, floor = 4){
     beta_centroids <- data.frame(
       centroid.group1 = NA,
       centroid.group2 = NA,
-      spatial.media.diffs = NA)
+      spatial.median.diffs = NA)
   }
   
   # Return that object
